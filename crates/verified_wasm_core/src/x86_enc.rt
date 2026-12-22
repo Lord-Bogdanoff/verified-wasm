@@ -5,6 +5,8 @@
 
 ghost { from Rattle.verified_wasm_core.specs.Contracts use ModRmBounded };
 
+ghost { from Rattle.verified_wasm_core.specs.SfiSibEncoder use DecodesOnX86ModelSfiLoad32 };
+
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub enum Reg {
     Rax,
@@ -294,8 +296,16 @@ pub fn emit_sfi_load16u_eax(code: &mut Vec<u8>) {
     code.extend_from_slice(&[0x0F, 0xB7, 0x04, 0x02]);
 }
 
+/// s3-x86-enc-sfi-sib: mov eax, [rdx + rax].
+#[total]
+pub fn emit_sfi_load32(buf: &mut Vec<u8>)
+    ensures { DecodesOnX86ModelSfiLoad32 buf.old buf.new }
+{
+    buf.extend_from_bytes(&[0x8B, 0x04, 0x02]);
+}
+
 pub fn emit_sfi_load32_eax(code: &mut Vec<u8>) {
-    code.extend_from_slice(&[0x8B, 0x04, 0x02]);
+    emit_sfi_load32(code);
 }
 
 pub fn emit_sfi_load64_rax(code: &mut Vec<u8>) {

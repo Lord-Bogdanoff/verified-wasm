@@ -10763,7 +10763,7 @@
         "s3-x86-reg-modrm"
       ],
       "upstream_reuse_royalty_bps": 2000,
-      "status": "open_bounty",
+      "status": "proved_swarm",
       "rattle_signature": "pub fn emit_sfi_load32(buf: &mut Vec<u8>)",
       "requires": "\u22a4",
       "ensures": "DecodesOnX86Model (added_bytes buf.old buf.new) sfi_load32_instr",
@@ -10780,7 +10780,7 @@
       "socket_id": "socket::s3-x86-enc-sfi-sib",
       "compile_against": "socket_contract_only",
       "hour1_unlocked": true,
-      "spine_status": "UNVERIFIED_STUB",
+      "spine_status": "PROVED_RATTLE_ANTT",
       "shared_lemma_royalty_bps": 2000,
       "recommended_lemmas": [
         "VerifiedWasmLemmas.SfiBounds",
@@ -10804,7 +10804,7 @@
         "clean_code_supersede_enabled": true
       },
       "lifecycle": {
-        "active_layer": "impl",
+        "active_layer": "optimise",
         "def": {
           "status": "sealed_day0",
           "author": "day0-spec",
@@ -10812,12 +10812,12 @@
           "refutation_eligible": true
         },
         "impl": {
-          "status": "OPEN_IMPL",
-          "author": null,
-          "module": null
+          "status": "proved_swarm",
+          "author": "Lord-Bogdanoff",
+          "module": "crates/verified_wasm_core/src/x86_enc.rt"
         },
         "optimise": {
-          "status": "LOCKED_UNTIL_IMPL",
+          "status": "OPEN_OPTIMISE",
           "kind": "socket_ratchet",
           "stage_id": "wasm-core20-x86-64-universal-9w-v2",
           "current_rung": 0,
@@ -10846,7 +10846,7 @@
       "royalty_chain": {
         "cross_layer_royalty_bps": 2000,
         "def_author": "day0-spec",
-        "impl_author": null,
+        "impl_author": "Lord-Bogdanoff",
         "lemma_modules": [
           "VerifiedWasmLemmas.SfiBounds",
           "VerifiedWasmLemmas.X86Frame"

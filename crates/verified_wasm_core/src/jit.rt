@@ -630,9 +630,9 @@ fn compile_internal_func(
                         emit_sfi_load16u_eax(code);
                         emit_movsx_rax_ax(code);
                     }
-                    MemLoadKind::I32Load | MemLoadKind::I64Load32U => emit_sfi_load32_eax(code),
+                    MemLoadKind::I32Load | MemLoadKind::I64Load32U => emit_sfi_load32(code),
                     MemLoadKind::I64Load32S => {
-                        emit_sfi_load32_eax(code);
+                        emit_sfi_load32(code);
                         emit_movsxd_64_32(code, Reg::Rax, Reg::Rax);
                     }
                     MemLoadKind::I64Load => emit_sfi_load64_rax(code),
