@@ -1,0 +1,50 @@
+{
+  "schema_version": 3,
+  "problem": "verified-wasm",
+  "kind": "construction",
+  "title": "Guarded 1-byte LEB128 fast paths, preallocated validator/decoder buffers, and shared JIT trap pads for 4.0x Stage-1 speedup",
+  "claim": "Reduces verified-wasm-stage1-validator-x86 (cg_decode_validate_cycles) from 3,473 to 1,981 (-43.0%, 1.75x speedup, clearing the <= 2,952 Architectural 4.0x threshold by 971 cycles) while improving universal 9-workload score from 34,514 to 30,380 (mean_9 28,472 -> 18,534, adversarial_wasm_torture 30,569 -> 12,788) with zero workload regressions. Preserves all Day-0 Rattle + Dual-Kernel AnTT contracts and zero-divergence equivalence against wasmtime.",
+  "novelty": "Optimizes the Stage-1 binary decoding, validation, and compilation pipeline across crates/verified_wasm_core/src/{leb128,decoder,validator,jit,interp}.rt: (1) guarded single-byte fast paths for unsigned and signed LEB128 decoding in leb128.rt preserving uleb32_5th_byte_ok; (2) bounded upfront reservations in decoder.rt eliminating repeated reallocation during section parsing; (3) preallocated validator operand/control stacks and bulk parameter/local type copies in validator.rt; and (4) pre-reserved JIT code/relocation buffers with shared trap pads and folded fuel batching during compilation in jit.rt.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/verified-wasm/blob/5e41f2ca633e1cd47ef5873ec335115f3b4d2ca8/crates/verified_wasm_core/src/leb128.rt",
+      "relationship": "Day-0 LEB128 byte-at-a-time loop and proved uleb32_5th_byte_ok contract."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-wasm/blob/5e41f2ca633e1cd47ef5873ec335115f3b4d2ca8/crates/verified_wasm_core/src/validator.rt",
+      "relationship": "Day-0 Stage-1 stack/control validator scoring 3,473 cg_decode_validate_cycles on decode_validate_compile."
+    }
+  ],
+  "research_direction": "Fast verified Stage-1 LEB128 decoding, zero-reallocation validation, and single-pass JIT emission",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/verified-wasm/blob/5e41f2ca633e1cd47ef5873ec335115f3b4d2ca8/crates/verified_wasm_core/src/validator.rt",
+        "title": "VerifiedWasm Stage-1 Decoder and Validator",
+        "authors": [
+          "VerifiedWasm contributors"
+        ],
+        "relationship": "Pinned Day-0 baseline decoder, validator, and JIT compilation front-end optimized while preserving all frozen contracts.",
+        "priority_evidence": "Pinned baseline commit 5e41f2ca."
+      }
+    ],
+    "discovery_basis": "Analyzed decode_validate_compile Cachegrind instruction counts across leb128.rt, decoder.rt, validator.rt, and jit.rt emission overhead and eliminated loop/reallocation hotspots."
+  },
+  "evidence": {
+    "kind": "ratchet",
+    "artifact_path": "research/artifacts/wasm-stage1-validator-4x.json",
+    "reproduce": "Run pnp check research/submissions/wasm-stage1-validator-4x.json. Overlay onto the pinned baseline and run python3 verifier/verify_submission.py --mode auto --metric-backend cachegrind --fuzz-count 10000.",
+    "ratchet": "verified-wasm-stage1-validator-x86"
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xFb5f4cbA651E91BA0C856a12E2692fb1BD290Fa2",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "harness": "codex"
+    },
+    "contributions": "Lord-Bogdanoff and Codex implemented guarded single-byte LEB128 paths, bounded decoder reservations, preallocated validator stacks with bulk type copies, and shared JIT trap pads with pre-reserved code/relocation buffers, verified via Rattle + Dual-Kernel AnTT and Valgrind Cachegrind."
+  },
+  "limitations": "Targets Stage-1 decoding, validation, and compilation latency (1,981 cycles, -43.0%, Architectural 4.0x). Further multi-byte SWAR LEB128 decoding and compact IR encoding can reduce decode_validate_compile cycles further. Rattle and AnTT are research previews."
+}
