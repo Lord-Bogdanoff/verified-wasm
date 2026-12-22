@@ -1,0 +1,47 @@
+from RattleGenerated.Prelude use ThisTarget
+mod DivEncoderProofs ⦃this_target : ThisTarget⦄ where
+
+from Rattle.verified_wasm_core.crate.needs use x86_enc-emit_div-returns-goal
+from std.List use append_assoc
+from Rattle.verified_wasm_core.specs.DivEncoder use DecodesOnX86ModelDiv, DivEncoding
+from Rattle.verified_wasm_core.types use x86_enc-Reg as Reg
+from RattleGenerated.Prelude use Bool, List, [], cond, false, true, ℕ, ◌++◌, ◌+◌, ◌∷◌, ◌≡◌
+from VerifiedWasmJitProofs.X86EncoderProofs use
+    LowGpr, decode_sdiv32, decode_sdiv64, decode_udiv32, decode_udiv64, universal_decode
+from X86.State.Regs use Gpr
+
+-- Package the exact append equation with the appropriate universal decoder.
+pub div_encoding : {r : Gpr} {n : ℕ} → LowGpr r n → (old new : List ℕ) (wide signed : Bool)
+    → new ≡ old ++ (cond wide [ 0x48 ] [] ++ [ 0xF7, cond signed 0xF8 0xF0 + n ])
+    → DivEncoding old new wide signed r n
+div_encoding low old new false false eq = (universal_decode _ (decode_udiv32 low), λ _. eq)
+div_encoding low old new false true  eq = (universal_decode _ (decode_sdiv32 low), λ _. eq)
+div_encoding low old new true  false eq = (universal_decode _ (decode_udiv64 low), λ _. eq)
+div_encoding low old new true  true  eq = (universal_decode _ (decode_sdiv64 low), λ _. eq)
+
+abbrev pub div_rm : Reg → ℕ
+div_rm Reg.Rax = 0
+div_rm Reg.Rcx = 1
+div_rm Reg.Rdx = 2
+div_rm Reg.Rbx = 3
+div_rm Reg.Rsp = 4
+div_rm Reg.Rbp = 5
+div_rm Reg.Rsi = 6
+div_rm Reg.Rdi = 7
+
+pub div_correct : (old new : List ℕ) (wide signed : Bool) (src : Reg)
+    → new ≡ old ++ (cond wide [ 0x48 ] [] ++ [ 0xF7, cond signed 0xF8 0xF0 + div_rm src ])
+    → DecodesOnX86ModelDiv old new wide signed src
+div_correct a b w s Reg.Rax = div_encoding LowGpr.rax a b w s
+div_correct a b w s Reg.Rcx = div_encoding LowGpr.rcx a b w s
+div_correct a b w s Reg.Rdx = div_encoding LowGpr.rdx a b w s
+div_correct a b w s Reg.Rbx = div_encoding LowGpr.rbx a b w s
+div_correct a b w s Reg.Rsp = div_encoding LowGpr.rsp a b w s
+div_correct a b w s Reg.Rbp = div_encoding LowGpr.rbp a b w s
+div_correct a b w s Reg.Rsi = div_encoding LowGpr.rsi a b w s
+div_correct a b w s Reg.Rdi = div_encoding LowGpr.rdi a b w s
+
+pub x86_enc-emit_div-returns {𝓁} : x86_enc-emit_div-returns-goal {𝓁}
+x86_enc-emit_div-returns known =
+    div_correct known.args.buf.old _ known.args.is_64 known.args.signed known.args.src
+        (grind append_assoc)

@@ -5,6 +5,8 @@
 
 ghost { from Rattle.verified_wasm_core.specs.Contracts use ModRmBounded };
 
+ghost { from Rattle.verified_wasm_core.specs.DivEncoder use DecodesOnX86ModelDiv };
+
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub enum Reg {
     Rax,
@@ -208,20 +210,24 @@ pub fn emit_cqo(code: &mut Vec<u8>) {
     code.extend_from_slice(&[REX_W, 0x99]);
 }
 
-pub fn emit_div32(code: &mut Vec<u8>, src: Reg) {
-    code.extend_from_slice(&[0xF7, modrm_checked(3, 6, src.code() & 7)]);
-}
-
-pub fn emit_idiv32(code: &mut Vec<u8>, src: Reg) {
-    code.extend_from_slice(&[0xF7, modrm_checked(3, 7, src.code() & 7)]);
-}
-
-pub fn emit_div64(code: &mut Vec<u8>, src: Reg) {
-    code.extend_from_slice(&[REX_W, 0xF7, modrm_checked(3, 6, src.code() & 7)]);
-}
-
-pub fn emit_idiv64(code: &mut Vec<u8>, src: Reg) {
-    code.extend_from_slice(&[REX_W, 0xF7, modrm_checked(3, 7, src.code() & 7)]);
+pub fn emit_div(buf: &mut Vec<u8>, is_64: bool, signed: bool, src: Reg)
+    ensures { DecodesOnX86ModelDiv buf.old buf.new is_64 signed src }
+{
+    if is_64 {
+        buf.push(0x48);
+    }
+    buf.push(0xF7);
+    let rm: u8 = match src {
+        Reg::Rax => 0,
+        Reg::Rcx => 1,
+        Reg::Rdx => 2,
+        Reg::Rbx => 3,
+        Reg::Rsp => 4,
+        Reg::Rbp => 5,
+        Reg::Rsi => 6,
+        Reg::Rdi => 7,
+    };
+    buf.push(modrm_checked(3, if signed { 7 } else { 6 }, rm));
 }
 
 pub fn emit_shift_cl32(code: &mut Vec<u8>, subop: u8, dst: Reg) {

@@ -1,0 +1,30 @@
+from Rattle.verified_wasm_core.types use x86_enc-Reg as Reg
+from RattleGenerated.Prelude use Bool, List, [], cond, ℕ, ◌++◌, ◌+◌, ◌∷◌, ◌≡◌
+from VerifiedWasmJitProofs.X86EncoderProofs use as_bytes, x86_div32, x86_div64
+from VerifiedWasmSpec.X86JitSpec use DecodesX86
+from X86.Config.Config use CpuModel
+from X86.State.Regs use Gpr
+from X86.Syntax.General use Sign
+from X86.Syntax.Instr use Instr
+
+-- The first component supplies the premise of the second, so the byte
+-- equality follows unconditionally for the same universally decoded chunk.
+abbrev pub DivAppend : List ℕ → List ℕ → List ℕ → Instr → Type 0
+DivAppend old new chunk ins =
+    ((cpu : CpuModel) → DecodesX86 cpu (as_bytes chunk) ins)
+    × (((cpu : CpuModel) → DecodesX86 cpu (as_bytes chunk) ins) → new ≡ old ++ chunk)
+
+abbrev pub DivEncoding : List ℕ → List ℕ → Bool → Bool → Gpr → ℕ → Type 0
+DivEncoding old new wide signed r n =
+    DivAppend old new (cond wide [ 0x48 ] [] ++ [ 0xF7, cond signed 0xF8 0xF0 + n ])
+        (cond wide x86_div64 x86_div32 (cond signed Sign.signed Sign.unsigned) r)
+
+abbrev pub DecodesOnX86ModelDiv : List ℕ → List ℕ → Bool → Bool → Reg → Type 0
+DecodesOnX86ModelDiv old new wide signed Reg.Rax = DivEncoding old new wide signed Gpr.rax 0
+DecodesOnX86ModelDiv old new wide signed Reg.Rcx = DivEncoding old new wide signed Gpr.rcx 1
+DecodesOnX86ModelDiv old new wide signed Reg.Rdx = DivEncoding old new wide signed Gpr.rdx 2
+DecodesOnX86ModelDiv old new wide signed Reg.Rbx = DivEncoding old new wide signed Gpr.rbx 3
+DecodesOnX86ModelDiv old new wide signed Reg.Rsp = DivEncoding old new wide signed Gpr.rsp 4
+DecodesOnX86ModelDiv old new wide signed Reg.Rbp = DivEncoding old new wide signed Gpr.rbp 5
+DecodesOnX86ModelDiv old new wide signed Reg.Rsi = DivEncoding old new wide signed Gpr.rsi 6
+DecodesOnX86ModelDiv old new wide signed Reg.Rdi = DivEncoding old new wide signed Gpr.rdi 7
