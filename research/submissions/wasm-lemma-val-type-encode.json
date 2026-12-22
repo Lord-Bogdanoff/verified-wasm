@@ -1,0 +1,50 @@
+{
+  "schema_version": 3,
+  "problem": "verified-wasm",
+  "kind": "construction",
+  "title": "Add VerifiedWasmLemmas.ValTypeEncode: 64-bit JIT boundary value-typing and slot-layout lemmas (7 -> 8)",
+  "claim": "Adds reusable shared AnTT proof module VerifiedWasmLemmas.ValTypeEncode (lemmas/src/ValTypeEncode.antt) cumulatively on top of PR #31 (JitSfiCompose), PR #37 (SandboxPerm), and PR #39 (ExecModelProps), advancing verified-wasm-lemmas (verified_shared_lemmas) from 7 to 8 with zero axioms and zero proof holes. Exports seven verified theorems over VerifiedWasmSpec.X86JitSpec (decode_has_type, encode_decode_i64_roundtrip, encode_decode_f64_roundtrip, vals_match_types_nil, vals_match_types_cons, vals_match_types_append, and has_slot_vals_cons).",
+  "novelty": "Complements prior SFI/ABI/trace lemma modules by formalizing the JIT entry/exit value-marshaling boundary in VerifiedWasmSpec.X86JitSpec: total type preservation of decode_wasm_val64 across all five ValType constructors, bit-exact i64/f64 encode/decode roundtrips preserving NaN payloads, inductive list composition of vals_match_types across concatenated argument/global lists, and cons composition of HasSlotVals.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/verified-wasm/pull/39",
+      "relationship": "Prior verified-wasm-lemmas rung (6 -> 7) adding ExecModelProps on top of PR #31 and PR #37, preserved cumulatively here while adding ValTypeEncode (7 -> 8)."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-wasm/blob/5e41f2ca633e1cd47ef5873ec335115f3b4d2ca8/spec/src/X86JitSpec.antt",
+      "relationship": "Frozen specification defining encode_wasm_val64, decode_wasm_val64, val_has_type, vals_match_types, and HasSlotVals."
+    }
+  ],
+  "research_direction": "Reusable 64-bit JIT value-marshaling and slot-layout typing lemmas for Stage 3/4 equivalence proofs",
+  "provenance": {
+    "mode": "extension",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/verified-wasm/blob/5e41f2ca633e1cd47ef5873ec335115f3b4d2ca8/spec/src/X86JitSpec.antt",
+        "title": "VerifiedWasm X86JitSpec Entry/Exit Value Convention",
+        "authors": [
+          "VerifiedWasm contributors"
+        ],
+        "relationship": "Frozen specification over which ValTypeEncode proves seven reusable value-typing and slot-layout lemmas.",
+        "priority_evidence": "Pinned baseline commit 5e41f2ca."
+      }
+    ],
+    "discovery_basis": "Factored recurring DecodeJitExit and JitEntryState value-typing and HasSlotVals obligations into VerifiedWasmLemmas.ValTypeEncode."
+  },
+  "evidence": {
+    "kind": "ratchet",
+    "artifact_path": "research/artifacts/wasm-lemma-val-type-encode.json",
+    "reproduce": "Run pnp check research/submissions/wasm-lemma-val-type-encode.json. Overlay onto the pinned baseline and run python3 verifier/verify_submission.py --mode static-and-antt.",
+    "ratchet": "verified-wasm-lemmas"
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xFb5f4cbA651E91BA0C856a12E2692fb1BD290Fa2",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "harness": "codex"
+    },
+    "contributions": "Lord-Bogdanoff and Codex authored VerifiedWasmLemmas.ValTypeEncode with seven zero-axiom Dual-Kernel AnTT theorems registered cumulatively on top of JitSfiCompose, SandboxPerm, and ExecModelProps."
+  },
+  "limitations": "Adds one shared lemma module (7 -> 8) without modifying runtime .rt files; downstream Theorem 2 JIT equivalence proofs can import VerifiedWasmLemmas.ValTypeEncode directly. Rattle and AnTT are research previews."
+}
